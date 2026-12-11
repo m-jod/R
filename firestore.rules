@@ -1,0 +1,178 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'say12846@gmail.com';
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'ownerName',
+          'tagline',
+          'heroTitle',
+          'heroSubtitle',
+          'heroCaption',
+          'phone',
+          'whatsappDigits',
+          'email',
+          'handle',
+          'aiHeadline',
+          'aiBio',
+          'aiTone',
+          'aiExtraNotes',
+          'quickPrompt1',
+          'quickPrompt2',
+          'quickPrompt3',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'ownerName',
+          'tagline',
+          'heroTitle',
+          'heroSubtitle',
+          'heroCaption',
+          'phone',
+          'whatsappDigits',
+          'email',
+          'handle',
+          'aiHeadline',
+          'aiBio',
+          'aiTone',
+          'aiExtraNotes',
+          'quickPrompt1',
+          'quickPrompt2',
+          'quickPrompt3',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80
+        && data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 120
+        && data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 180
+        && data.heroSubtitle is string && data.heroSubtitle.size() >= 1 && data.heroSubtitle.size() <= 500
+        && data.heroCaption is string && data.heroCaption.size() >= 1 && data.heroCaption.size() <= 120
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 24 && data.phone.matches('^[0-9+\\-\\s]{5,24}$')
+        && data.whatsappDigits is string && data.whatsappDigits.size() >= 8 && data.whatsappDigits.size() <= 20 && data.whatsappDigits.matches('^[0-9]{8,20}$')
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120 && data.email.matches('^[^\\s@<>?&#]+@[^\\s@<>?&#]+\\.[^\\s@<>?&#]+$')
+        && data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 60 && data.handle.matches('^[a-zA-Z0-9._\\-]{1,60}$')
+        && data.aiHeadline is string && data.aiHeadline.size() >= 1 && data.aiHeadline.size() <= 160
+        && data.aiBio is string && data.aiBio.size() >= 1 && data.aiBio.size() <= 600
+        && data.aiTone is string && data.aiTone.size() >= 1 && data.aiTone.size() <= 300
+        && data.aiExtraNotes is string && data.aiExtraNotes.size() <= 1500
+        && data.quickPrompt1 is string && data.quickPrompt1.size() >= 1 && data.quickPrompt1.size() <= 140
+        && data.quickPrompt2 is string && data.quickPrompt2.size() >= 1 && data.quickPrompt2.size() <= 140
+        && data.quickPrompt3 is string && data.quickPrompt3.size() >= 1 && data.quickPrompt3.size() <= 140
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidServiceItem(data) {
+      return data.keys().hasAll([
+          'number',
+          'title',
+          'summary',
+          'order',
+          'isActive',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'number',
+          'title',
+          'summary',
+          'order',
+          'isActive',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.number is string && data.number.size() >= 1 && data.number.size() <= 10 && data.number.matches('^[0-9]{1,4}$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 320
+        && data.order is int && data.order >= 0 && data.order <= 100
+        && data.isActive is bool
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    match /siteConfig/{configId} {
+      allow get: if configId == 'main';
+      allow list: if false;
+      allow create: if isAdmin()
+        && configId == 'main'
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && configId == 'main'
+        && isValidSiteConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerName',
+          'tagline',
+          'heroTitle',
+          'heroSubtitle',
+          'heroCaption',
+          'phone',
+          'whatsappDigits',
+          'email',
+          'handle',
+          'aiHeadline',
+          'aiBio',
+          'aiTone',
+          'aiExtraNotes',
+          'quickPrompt1',
+          'quickPrompt2',
+          'quickPrompt3',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (isAdmin() || (resource != null && existing().isActive == true));
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(serviceId)
+        && isValidServiceItem(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(serviceId)
+        && isValidServiceItem(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'number',
+          'title',
+          'summary',
+          'order',
+          'isActive',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public profile, hero copy, direct contact channels, and personal AI assistant instructions managed from the admin dashboard.",
+      "type": "object",
+      "properties": {
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the site owner."
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Short specialty tagline shown above the hero title."
+        },
+        "heroTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Main hero headline."
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Supporting hero paragraph."
+        },
+        "heroCaption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Caption displayed beneath the studio photo."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 24,
+          "pattern": "^[0-9+\\-\\s]{5,24}$",
+          "description": "Public phone number."
+        },
+        "whatsappDigits": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]{8,20}$",
+          "description": "International digits-only WhatsApp number without +."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^\\s@<>?&#]+@[^\\s@<>?&#]+\\.[^\\s@<>?&#]+$",
+          "description": "Public business email address."
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-zA-Z0-9._\\-]{1,60}$",
+          "description": "Social media handle for TikTok and Instagram."
+        },
+        "aiHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Role description used by the Personal AI assistant."
+        },
+        "aiBio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Developer bio referenced by the Personal AI assistant."
+        },
+        "aiTone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Preferred tone and style for AI replies."
+        },
+        "aiExtraNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500,
+          "description": "Additional instructions or announcements for the Personal AI assistant."
+        },
+        "quickPrompt1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "First quick prompt shown in the AI chat panel."
+        },
+        "quickPrompt2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Second quick prompt shown in the AI chat panel."
+        },
+        "quickPrompt3": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Third quick prompt shown in the AI chat panel."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who updated the config."
+        }
+      },
+      "required": [
+        "ownerName",
+        "tagline",
+        "heroTitle",
+        "heroSubtitle",
+        "heroCaption",
+        "phone",
+        "whatsappDigits",
+        "email",
+        "handle",
+        "aiHeadline",
+        "aiBio",
+        "aiTone",
+        "aiExtraNotes",
+        "quickPrompt1",
+        "quickPrompt2",
+        "quickPrompt3",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "A programming service row displayed on the public site and managed from the admin dashboard.",
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "pattern": "^[0-9]{1,4}$",
+          "description": "Display index such as 01, 02, 03."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Service title."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320,
+          "description": "Concise service description."
+        },
+        "order": {
+          "type": "number",
+          "description": "Sort order (0-100)."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether this service is visible on the public website."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who created or updated this service."
+        }
+      },
+      "required": [
+        "number",
+        "title",
+        "summary",
+        "order",
+        "isActive",
+        "updatedAt",
+        "updatedBy"
+      ]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": {
+        "$ref": "#/entities/SiteConfig"
+      },
+      "description": "Stores the singleton public site configuration document at /siteConfig/main."
+    },
+    "/services/{serviceId}": {
+      "schema": {
+        "$ref": "#/entities/ServiceItem"
+      },
+      "description": "Stores programming services displayed on the site and editable from /admin."
+    }
+  }
+}
